@@ -1,0 +1,510 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>Guide EPG Kzo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Condensed:wght@400;500&display=swap">
+<style>
+  /* Layout: one stage that shows the guide as the app will draw it, TV grid (remote) or phone list (touch), scaled to fit. */
+  :root {
+    --room: #0C0D10;
+    --room-hi: #14161B;
+    --panel: #101217;
+    --mount: #08080A;
+    --edge: #2C2F36;
+    --ink: #ECE8DF;
+    --dim: #9A9AA3;
+    --marker: #F6D44D;
+    --marker-ink: #1A1503;
+    --g-info: #6b9fd4;
+    --g-serie: #b58fd6;
+    --g-film: #e0956a;
+    --g-mag: #7cc4a0;
+    --g-sport: #8fcf6e;
+    --g-doc: #c9a27e;
+    --g-jeun: #e57fa8;
+    --f-body: 'Roboto', system-ui, 'Segoe UI', sans-serif;
+    --f-cond: 'Roboto Condensed', 'Arial Narrow', 'Segoe UI', sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--room);
+    color: var(--ink);
+    font-family: var(--f-body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px 48px;
+  }
+  .page { max-width: 1320px; margin-inline: auto; display: flex; flex-direction: column; gap: 24px; }
+  header.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; }
+  h1 { font: 300 clamp(26px, 4vw, 38px)/1.1 var(--f-body); margin: 0; letter-spacing: .02em; text-wrap: balance; }
+  .sub { color: var(--dim); font: 400 15px/1.4 var(--f-cond); margin: 6px 0 0; }
+  .modes { display: flex; gap: 8px; }
+  .modes button, .btn, .chip {
+    font: 500 15px var(--f-body); color: var(--ink); background: rgba(255,255,255,.08);
+    border: 2px solid transparent; border-radius: 60px; padding: 8px 18px; cursor: pointer;
+  }
+  .modes button[aria-pressed="true"], .chip.on { border-color: var(--marker); background: transparent; }
+  .modes button:hover, .chip:hover, .btn:hover { background: rgba(255,255,255,.14); }
+  .modes button:focus-visible, .chip:focus-visible, .btn:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+  .btn.primary { background: var(--marker); color: var(--marker-ink); }
+  .btn.primary:hover { background: #ffe066; }
+
+  .stage { background: var(--room-hi); border: 1px solid var(--edge); border-radius: 16px; padding: 16px; overflow: hidden; }
+  .holder { margin-inline: auto; position: relative; }
+  .frame { position: absolute; left: 0; top: 0; transform-origin: top left; overflow: hidden; background: var(--room); user-select: none; }
+
+  /* ---------- TV frame (1280 x 720, drawn at TV size then scaled) ---------- */
+  .tv { width: 1280px; height: 720px; background: linear-gradient(#14161B, #0C0D10 55%, #08090B); border-radius: 6px; }
+  .tv-top { height: 70px; display: flex; align-items: center; gap: 10px; padding: 0 28px; }
+  .tv-top h2 { font: 300 30px var(--f-body); margin: 0 14px 0 0; letter-spacing: .03em; }
+  .tv-top .grow { flex: 1; }
+  .tv .chip { font-size: 14px; padding: 6px 15px; }
+  .gridwrap { position: absolute; left: 0; right: 0; top: 70px; height: 428px; }
+  .scroller { position: absolute; inset: 0; overflow: auto; scrollbar-width: none; }
+  .scroller::-webkit-scrollbar { display: none; }
+  .canvas { position: relative; width: calc(var(--cw) + 200px); }
+  .ruler { position: sticky; top: 0; z-index: 6; height: 44px; display: flex; background: #0C0D10; }
+  .ruler .corner { position: sticky; left: 0; z-index: 7; width: 200px; flex: none; background: #0C0D10; border-right: 1px solid var(--edge); }
+  .ticks { position: relative; width: var(--cw); flex: none; }
+  .tick { position: absolute; top: 0; height: 44px; border-left: 1px solid var(--edge); padding: 6px 0 0 8px; font: 500 15px/1 var(--f-cond); color: var(--dim); }
+  .tick.half { color: #6d6f78; border-left-color: #1f2128; }
+  .nowtag { position: absolute; top: 22px; transform: translateX(-50%); background: var(--marker); color: var(--marker-ink); font: 700 12px/1 var(--f-cond); padding: 4px 8px; border-radius: 20px; z-index: 8; }
+  .nowline { position: absolute; top: 44px; bottom: 0; width: 2px; background: var(--marker); z-index: 3; opacity: .85; pointer-events: none; }
+  .row { display: flex; height: 64px; border-bottom: 1px solid rgba(255,255,255,.05); }
+  .chan { position: sticky; left: 0; z-index: 4; width: 200px; flex: none; background: var(--panel); display: flex; align-items: center; gap: 12px; padding: 0 14px; border-right: 1px solid var(--edge); }
+  .logo { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; flex: none; font: 700 13px var(--f-body); color: #fff; background: var(--c, #444); letter-spacing: -.02em; }
+  .cn { font: 500 16px/1.1 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .num { font: 400 13px var(--f-cond); color: var(--dim); }
+  .star { color: var(--marker); margin-left: auto; font-size: 15px; }
+  .track { position: relative; width: var(--cw); flex: none; }
+  .cell { position: absolute; top: 5px; bottom: 5px; border-radius: 10px; background: #1a1d24; border: 1px solid #262a33; padding: 7px 10px 0 14px; overflow: hidden; cursor: pointer; }
+  .cell::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--g); }
+  .cell .t { font: 500 15px/1.2 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell .s { font: 400 12.5px var(--f-cond); color: var(--dim); margin-top: 3px; white-space: nowrap; }
+  .cell.tiny { padding-left: 8px; } .cell.tiny .t, .cell.tiny .s { display: none; }
+  .cell.past { opacity: .5; }
+  .cell.now { background: #26231a; border-color: #4a4220; }
+  .cell.now::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: var(--p); background: var(--marker); }
+  .cell.sel { outline: 3px solid var(--marker); outline-offset: -1px; background: #2e2c22; z-index: 3; opacity: 1; }
+  .detail { position: absolute; left: 28px; right: 28px; top: 506px; height: 172px; display: flex; gap: 24px; padding: 16px 22px; border-radius: 16px; background: var(--panel); border: 1px solid var(--edge); }
+  .d-main { flex: 1; min-width: 0; }
+  .d-title { font: 500 28px/1.15 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-meta { font: 400 16px var(--f-cond); color: var(--dim); margin-top: 6px; display: flex; gap: 14px; align-items: center; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--g, var(--dim)); display: inline-block; margin-right: 6px; }
+  .d-desc { font: 300 17px/1.4 var(--f-body); margin-top: 10px; max-width: 760px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .d-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.12); margin-top: 12px; max-width: 760px; }
+  .d-bar i { display: block; height: 100%; border-radius: 4px; background: var(--marker); }
+  .d-act { display: flex; flex-direction: column; gap: 10px; justify-content: center; width: 220px; }
+  .d-act .btn { text-align: left; }
+  .hints { position: absolute; left: 28px; right: 28px; bottom: 8px; height: 24px; display: flex; gap: 22px; font: 400 14px var(--f-cond); color: var(--dim); }
+  .hints b { color: var(--ink); font-weight: 500; }
+  .toast { position: absolute; left: 50%; bottom: 52px; transform: translateX(-50%); background: var(--marker); color: var(--marker-ink); font: 500 17px var(--f-body); padding: 10px 22px; border-radius: 40px; opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 20; white-space: nowrap; }
+  .toast.show { opacity: 1; }
+
+  /* ---------- phone frame (390 x 800) ---------- */
+  .phone { width: 390px; height: 800px; border-radius: 34px; border: 8px solid #1d1f25; background: var(--room); }
+  .ph-head { padding: 22px 16px 8px; }
+  .ph-head h2 { font: 300 26px var(--f-body); margin: 0 0 10px; letter-spacing: .03em; }
+  .ph-row { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; }
+  .ph-row::-webkit-scrollbar { display: none; }
+  .ph-row .chip { flex: none; font-size: 13.5px; padding: 6px 14px; }
+  .ph-list { position: absolute; left: 0; right: 0; top: 142px; bottom: 0; overflow-y: auto; scrollbar-width: none; padding: 4px 12px 24px; }
+  .ph-list::-webkit-scrollbar { display: none; }
+  .ph-item { display: flex; gap: 12px; align-items: center; padding: 11px 10px; border-radius: 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,.05); }
+  .ph-item:hover, .ph-item.open { background: rgba(255,255,255,.05); }
+  .ph-item .logo { width: 46px; height: 46px; }
+  .ph-body { flex: 1; min-width: 0; }
+  .ph-ch { font: 400 12.5px var(--f-cond); color: var(--dim); display: flex; gap: 8px; }
+  .ph-now { font: 500 16px/1.25 var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+  .ph-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.12); margin: 6px 0 5px; }
+  .ph-bar i { display: block; height: 100%; border-radius: 3px; background: var(--marker); }
+  .ph-next { font: 400 12.5px var(--f-cond); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 70px; background: var(--panel); border-radius: 24px 24px 0 0; border-top: 1px solid var(--edge); transform: translateY(105%); transition: transform .25s ease; display: flex; flex-direction: column; z-index: 10; }
+  .sheet.open { transform: none; }
+  .sh-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 10px; }
+  .sh-head .cn { font-size: 18px; flex: 1; }
+  .x { background: rgba(255,255,255,.1); color: var(--ink); border: 0; width: 34px; height: 34px; border-radius: 50%; font-size: 18px; cursor: pointer; }
+  .sh-card { margin: 0 16px; padding: 12px 14px; border-radius: 14px; background: var(--room); border: 1px solid var(--edge); }
+  .sh-card .d-title { font-size: 19px; white-space: normal; }
+  .sh-card .d-meta { font-size: 13.5px; flex-wrap: wrap; gap: 8px 12px; }
+  .sh-card .d-desc { font-size: 14px; -webkit-line-clamp: 4; margin-top: 8px; }
+  .sh-act { display: flex; gap: 8px; margin: 12px 16px 6px; flex-wrap: wrap; }
+  .sh-act .btn { font-size: 14px; padding: 8px 14px; }
+  .sh-list { flex: 1; overflow-y: auto; padding: 6px 16px 20px; scrollbar-width: none; }
+  .sh-list::-webkit-scrollbar { display: none; }
+  .sh-p { display: flex; gap: 12px; padding: 9px 8px; border-radius: 10px; cursor: pointer; align-items: baseline; }
+  .sh-p .tm { font: 500 14px var(--f-cond); color: var(--dim); width: 44px; flex: none; }
+  .sh-p .tt { font: 400 15px/1.25 var(--f-body); flex: 1; min-width: 0; }
+  .sh-p.past { opacity: .5; } .sh-p.now .tm { color: var(--marker); } .sh-p.sel { background: rgba(246,212,77,.14); }
+
+  /* ---------- notes below the stage ---------- */
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; }
+  .note { background: var(--room-hi); border: 1px solid var(--edge); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+  .note h3 { font: 500 13px var(--f-body); letter-spacing: .1em; text-transform: uppercase; color: var(--marker); margin: 0 0 10px; }
+  .note ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font: 400 15px/1.45 var(--f-body); }
+  .note li::marker { color: var(--dim); }
+  .tag { font: 500 12px var(--f-cond); background: rgba(255,255,255,.1); border-radius: 4px; padding: 1px 6px; color: var(--dim); }
+  @media (prefers-reduced-motion: reduce) { .sheet, .toast { transition: none; } }
+</style>
+
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>Guide des programmes</h1>
+      <p class="sub">Maquette du guide EPG de Kzo IPTV. Données d'exemple, il est 12:10 un dimanche.</p>
+    </div>
+    <div class="modes" role="group" aria-label="Appareil">
+      <button id="m-tv" type="button" aria-pressed="true">TV · télécommande</button>
+      <button id="m-ph" type="button" aria-pressed="false">Téléphone · tactile</button>
+    </div>
+  </header>
+
+  <section class="stage" aria-label="Aperçu">
+    <div class="holder" id="h-tv">
+      <div class="frame tv" id="tv">
+        <div class="tv-top">
+          <h2>Guide</h2>
+          <button class="chip" data-day="-1" type="button">Hier</button>
+          <button class="chip on" data-day="0" type="button">Aujourd'hui</button>
+          <button class="chip" data-day="1" type="button">Demain</button>
+          <span class="grow"></span>
+          <button class="chip" id="b-now" type="button">Maintenant</button>
+          <button class="chip" id="b-eve" type="button">Ce soir</button>
+          <button class="chip" id="b-zoom" type="button">Zoom 4 h</button>
+          <button class="chip" id="b-filter" type="button">Toutes ▾</button>
+          <button class="chip" id="b-search" type="button">Rechercher</button>
+        </div>
+        <div class="gridwrap"><div class="scroller" id="scroller"><div class="canvas" id="canvas"></div></div></div>
+        <div class="detail" id="detail"></div>
+        <div class="hints"><span><b>◀ ▶</b> programme</span><span><b>▲ ▼</b> chaîne</span><span><b>OK</b> regarder</span><span><b>OK long</b> chaîne favorite</span><span><b>MENU</b> filtres</span></div>
+        <div class="toast" id="toast-tv"></div>
+      </div>
+    </div>
+    <div class="holder" id="h-ph" hidden>
+      <div class="frame phone" id="phone">
+        <div class="ph-head">
+          <h2>Guide</h2>
+          <div class="ph-row" id="ph-days">
+            <button class="chip" data-day="-1" type="button">Hier</button>
+            <button class="chip on" data-day="0" type="button">Aujourd'hui</button>
+            <button class="chip" data-day="1" type="button">Demain</button>
+          </div>
+          <div class="ph-row" id="ph-filters"></div>
+        </div>
+        <div class="ph-list" id="ph-list"></div>
+        <div class="sheet" id="sheet"></div>
+        <div class="toast" id="toast-ph" style="bottom:28px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="note">
+      <h3>Ce que la maquette décide</h3>
+      <ul>
+        <li>Sur TV, une vraie grille horaire : chaînes à gauche, programmes en blocs proportionnels à leur durée, ligne « maintenant » en jaune.</li>
+        <li>Sur téléphone, une liste « en ce moment / ensuite » par chaîne. Un toucher ouvre le programme de la journée de cette chaîne.</li>
+        <li>OK sur un programme en cours lance la chaîne en direct. Un programme passé propose « Revoir » seulement si la chaîne garde un replay.</li>
+        <li>Les filtres du guide reprennent ceux des Préférences, avec en plus « Favoris ». Le zoom (6 h, 4 h, 3 h) et « Ce soir » évitent de défiler à la main.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>Données réelles</h3>
+      <ul>
+        <li>Ton fournisseur renvoie titre, description, début et fin pour 26 des 28 chaînes de la première catégorie française. <span class="tag">vérifié</span></li>
+        <li>Le replay existe dans les chaînes du fournisseur sous le nom <i>tv_archive</i>. <span class="tag">vérifié</span></li>
+        <li>Nombre de jours à l'avance, guide complet par chaîne ou fichier XMLTV global : à tester avant de choisir. <span class="tag">à vérifier</span></li>
+        <li>L'appli ne chargerait que les chaînes visibles à l'écran, pour rester rapide.</li>
+      </ul>
+    </div>
+    <div class="note">
+      <h3>À trancher avec toi</h3>
+      <ul>
+        <li>Le guide est-il un 4e onglet à côté de Films, Séries et En direct, ou un bouton dans la barre du haut ?</li>
+        <li>Zoom par défaut : 4 h, comme ici, ou plus serré ?</li>
+        <li>Des rappels (notification avant un programme) : oui ou non ?</li>
+        <li>Sur téléphone, la liste « maintenant / ensuite » te convient-elle, ou tu veux aussi la grille horaire en paysage ?</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  var G0 = 600, G1 = 1440, NOW = 12 * 60 + 10, CHW = 200;
+  var GEN = {
+    info: ['Information', 'var(--g-info)'], serie: ['Série', 'var(--g-serie)'], film: ['Film', 'var(--g-film)'],
+    mag: ['Magazine', 'var(--g-mag)'], sport: ['Sport', 'var(--g-sport)'], doc: ['Documentaire', 'var(--g-doc)'], jeun: ['Jeunesse', 'var(--g-jeun)']
+  };
+  var DESC = {
+    info: ['L\'essentiel de l\'actualité nationale et internationale, avec les reportages et les invités du moment.', 'Un point complet sur l\'actualité, des directs et des analyses de la rédaction.'],
+    serie: ['Les destins de plusieurs personnages se croisent dans un nouvel épisode riche en rebondissements.', 'Une intrigue qui se noue : secrets de famille, enquêtes et choix difficiles.'],
+    film: ['Un film à ne pas manquer : une histoire portée par une distribution de premier plan.', 'Entre suspense et émotion, une œuvre inédite à voir en famille.'],
+    mag: ['Un magazine animé, avec des rubriques, des invités et des moments de jeu.', 'Rencontres, conseils pratiques et bonne humeur au programme.'],
+    sport: ['Résumés, analyses et réactions à chaud des acteurs de la journée sportive.'],
+    doc: ['Un documentaire qui prend le temps de découvrir un lieu, un métier ou une histoire.', 'Une immersion au plus près de ceux qui vivent ce récit.'],
+    jeun: ['De nouvelles aventures pour les enfants, à regarder en famille.', 'Un épisode plein d\'humour et de découvertes pour les plus jeunes.']
+  };
+  var RAW = [
+    { id: 'tf1', num: 1, name: 'TF1', abbr: 'TF1', c: '#2b66c4', fav: true, arc: true, cat: 'TNT', p:
+      '10:00|Téléshopping|mag\n11:50|Les 12 coups de midi|mag\n12:50|Petits plats en équilibre|mag\n12:55|La météo|info\n13:00|Le 13 heures|info\n13:50|Les feux de l\'amour|serie\n14:50|Téléfilm : Une escapade à la montagne|film\n16:35|Reportages découverte|doc\n17:30|Magazine de la rédaction|mag\n18:55|Qui veut gagner des millions ?|mag\n20:00|Le 20 heures|info\n20:50|Film : Le dernier convoi|film\n23:10|Les enquêtes de Chabert|serie' },
+    { id: 'f2', num: 2, name: 'France 2', abbr: 'F2', c: '#c4483a', fav: false, arc: true, cat: 'TNT', p:
+      '10:00|Amour, gloire et beauté|serie\n10:30|Tout le monde a son mot à dire|mag\n11:55|Midi en France|mag\n12:55|La météo|info\n13:00|Journal de 13h|info\n13:45|Rendez-vous en terrain inconnu|mag\n14:50|Un si grand soleil|serie\n15:35|Affaire conclue|mag\n17:05|Mot de passe|mag\n18:00|N\'oubliez pas les paroles|mag\n19:00|Magazine du soir|mag\n20:00|Journal de 20h|info\n20:55|Film : Rue des Archives|film\n23:00|Débat de la semaine|info' },
+    { id: 'f3', num: 3, name: 'France 3', abbr: 'F3', c: '#2f8f6e', fav: false, arc: true, cat: 'TNT', p:
+      '10:00|Consomag|mag\n10:55|Ensemble c\'est mieux|mag\n12:00|12/13 Journal régional|info\n13:50|Le magazine de la santé|mag\n14:45|Les enquêtes de Murdoch|serie\n16:35|Des chiffres et des lettres|mag\n17:35|Questions pour un champion|mag\n18:30|19/20 Journal régional|info\n19:55|Tout le sport|sport\n20:15|Plus belle la vie|serie\n20:55|Série : Meurtres à Saint-Malo|serie\n22:35|Documentaire : Les secrets des Alpes|doc' },
+    { id: 'f5', num: 5, name: 'France 5', abbr: 'F5', c: '#7a5cb5', fav: false, arc: false, cat: 'TNT', p:
+      '10:00|Les maternelles|mag\n11:00|Les ateliers du goût|mag\n11:55|C jamais sans vous|mag\n12:30|Silence, ça pousse !|mag\n13:35|Documentaire : Les rois de la savane|doc\n14:35|Une journée dans la nature|doc\n15:30|Échappées belles|doc\n16:35|Le jardin extraordinaire|doc\n17:50|C dans l\'air|info\n19:00|C à vous|mag\n20:00|Le monde en face|doc\n20:55|Documentaire : L\'aventure du siècle|doc\n22:30|La grande librairie|mag' },
+    { id: 'm6', num: 6, name: 'M6', abbr: 'M6', c: '#d49a1a', fav: false, arc: true, cat: 'TNT', p:
+      '10:00|Un dîner presque parfait|mag\n11:05|Incroyable transformation|mag\n12:45|Le 12.45|info\n13:35|Téléfilm : Noël à l\'auberge|film\n15:40|Les reines du shopping|mag\n16:50|Scènes de ménages|serie\n17:45|Le meilleur pâtissier|mag\n19:45|Le 19.45|info\n20:05|Scènes de ménages|serie\n20:55|Film : Mission Berlin|film\n23:15|Capital|mag' },
+    { id: 'arte', num: 7, name: 'Arte', abbr: 'ARTE', c: '#d9641c', fav: true, arc: true, cat: 'TNT', p:
+      '10:00|Invitation au voyage|doc\n11:00|X:enius|mag\n11:30|Les trésors de l\'Italie|doc\n12:50|Les paysages du monde|doc\n14:15|Film : La belle époque des ciné-clubs|film\n16:00|Invitation à la danse|mag\n17:00|Les écrivains en lumière|doc\n18:00|Vox pop|mag\n18:30|Arte reportage|info\n19:45|Arte journal|info\n20:05|28 minutes|info\n20:55|Film : Les ombres de Vienne|film\n22:45|Série : La frontière|serie' },
+    { id: 'w9', num: 9, name: 'W9', abbr: 'W9', c: '#2a8aa6', fav: false, arc: false, cat: 'TNT', p:
+      '10:00|W9 Hits|mag\n12:00|Les mystères de l\'amour|serie\n13:35|Téléfilm : Une famille idéale|film\n15:25|Modern Family|serie\n17:00|Les Simpson|serie\n18:30|Un gars, une fille|serie\n20:05|Scènes de la vie|mag\n20:55|Film : Pursuit|film\n22:45|Ligue Europa : le résumé|sport' },
+    { id: 'tmc', num: 10, name: 'TMC', abbr: 'TMC', c: '#b4452f', fav: false, arc: false, cat: 'TNT', p:
+      '10:00|Petits secrets|serie\n11:30|Une famille formidable|serie\n13:30|Hawaii 5-0|serie\n15:10|Mentalist|serie\n18:10|Quotidien|mag\n20:10|Hawaii 5-0|serie\n20:55|Film : La trace|film\n23:00|Enquêtes criminelles|doc' },
+    { id: 'nrj', num: 12, name: 'NRJ 12', abbr: 'NRJ', c: '#7f8a1e', fav: false, arc: false, cat: 'TNT', p:
+      '10:00|Mariés au premier regard|mag\n12:00|Les Marseillais|mag\n13:30|Téléfilm : Cœurs en fuite|film\n15:30|Les Anges|mag\n17:30|Les princes de l\'amour|mag\n18:55|Tellement vrai|mag\n20:55|Film : Rendez-vous manqué|film\n22:50|Enquête exclusive|doc' },
+    { id: 'lcp', num: 13, name: 'LCP', abbr: 'LCP', c: '#4c5a78', fav: false, arc: false, cat: 'Infos', p:
+      '10:00|Questions au gouvernement|info\n12:00|Les temps forts du Sénat|info\n13:00|Débat : le budget en question|info\n13:30|Un monde en docs|doc\n15:00|Séance publique|info\n18:00|Hémicycle|info\n19:00|Droit de réponse|info\n20:30|Documentaire : Les grandes lois|doc\n22:00|Débat du jour|info' },
+    { id: 'fi', num: 14, name: 'franceinfo:', abbr: 'INFO', c: '#1f9bc2', fav: true, arc: false, cat: 'Infos', p:
+      '10:00|Les informés|info\n11:00|Le journal|info\n12:00|Le monde en direct|info\n12:30|Info éco|info\n13:30|Le débat|info\n15:00|Le grand dossier|info\n16:30|Les experts|info\n18:00|Le soir|info\n20:00|Édition spéciale|info\n22:00|Les informés|info' },
+    { id: 'gulli', num: 15, name: 'Gulli', abbr: 'GULLI', c: '#cf5e9a', fav: false, arc: false, cat: 'Jeunesse', p:
+      '10:00|Oui-Oui|jeun\n10:50|Miraculous|jeun\n11:45|Les mystérieuses cités d\'or|jeun\n13:00|Blaze|jeun\n14:30|Ninjago|jeun\n16:30|Pat\' Patrouille|jeun\n18:00|Mr Bean|jeun\n19:30|Les Dalton|jeun\n21:00|Film d\'animation : Le grand voyage|film\n23:00|Programmes du soir|mag' }
+  ];
+
+  function hm(s) { var a = s.split(':'); return +a[0] * 60 + +a[1]; }
+  function fmt(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  var CH = RAW.map(function (c) {
+    var rows = c.p.split('\n').map(function (l) { return l.split('|'); });
+    c.progs = rows.map(function (r, i) {
+      var pool = DESC[r[2]];
+      return { s: hm(r[0]), e: i + 1 < rows.length ? hm(rows[i + 1][0]) : G1, t: r[1], g: r[2], d: pool[(i + c.num) % pool.length] };
+    });
+    return c;
+  });
+
+  var ZOOMS = [{ l: '6 h', p: 3 }, { l: '4 h', p: 4.5 }, { l: '3 h', p: 6 }];
+  var FILTERS = ['Toutes', 'Favoris', 'Infos', 'Jeunesse'];
+  var day = 0, zoom = 1, filt = 0, mode = 'tv';
+  var sel = { id: 'tf1', pi: 1 };
+  var phoneSel = { id: null, pi: 0 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function visible() {
+    return CH.filter(function (c) {
+      var f = FILTERS[filt];
+      return f === 'Toutes' || (f === 'Favoris' && c.fav) || c.cat === f;
+    });
+  }
+  function status(p) {
+    if (day < 0) return 'past';
+    if (day > 0) return 'future';
+    return p.e <= NOW ? 'past' : (p.s <= NOW ? 'now' : 'future');
+  }
+  function chan(id) { return CH.filter(function (c) { return c.id === id; })[0]; }
+  function nowIndex(c) {
+    for (var i = 0; i < c.progs.length; i++) if (c.progs[i].s <= NOW && NOW < c.progs[i].e) return i;
+    return 0;
+  }
+  function range(p) { return fmt(p.s) + ' → ' + fmt(p.e) + ' · ' + (p.e - p.s) + ' min'; }
+  function toast(msg) {
+    var t = $(mode === 'tv' ? 'toast-tv' : 'toast-ph');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('show'); }, 1600);
+  }
+  function actions(c, p, host, cls) {
+    var st = status(p);
+    var primary = el('button', 'btn primary', st === 'past' && c.arc ? '↺ Revoir' : '▶ Regarder');
+    primary.type = 'button';
+    primary.onclick = function () { toast((st === 'past' && c.arc ? '↺ Revoir : ' : '▶ Lecture : ') + c.name + ' · ' + p.t); };
+    if (st === 'past' && !c.arc) { primary.textContent = '▶ Voir la chaîne'; }
+    host.append(primary);
+    if (st === 'future') {
+      var r = el('button', 'btn', '⏰ Me prévenir'); r.type = 'button';
+      r.onclick = function () { toast('Rappel prévu à ' + fmt(p.s) + ' (maquette)'); };
+      host.append(r);
+    }
+    var f = el('button', 'btn', c.fav ? '★ Chaîne favorite' : '☆ Ajouter la chaîne'); f.type = 'button';
+    f.onclick = function () { c.fav = !c.fav; toast(c.fav ? 'Ajoutée aux favoris' : 'Retirée des favoris'); refresh(); };
+    host.append(f);
+  }
+
+  /* ---------- TV ---------- */
+  var scroller = $('scroller'), canvas = $('canvas'), cells = {};
+  function ppm() { return ZOOMS[zoom].p; }
+  function renderTV() {
+    var P = ppm(), cw = (G1 - G0) * P;
+    canvas.style.setProperty('--cw', cw + 'px');
+    canvas.textContent = ''; cells = {};
+    var ruler = el('div', 'ruler'); ruler.append(el('div', 'corner'));
+    var ticks = el('div', 'ticks');
+    for (var m = G0; m < G1; m += 30) {
+      var t = el('div', 'tick' + (m % 60 ? ' half' : ''), fmt(m)); t.style.left = (m - G0) * P + 'px'; ticks.append(t);
+    }
+    if (day === 0) { var tag = el('div', 'nowtag', fmt(NOW)); tag.style.left = (NOW - G0) * P + 'px'; ticks.append(tag); }
+    ruler.append(ticks); canvas.append(ruler);
+    visible().forEach(function (c) {
+      var row = el('div', 'row'), ch = el('div', 'chan');
+      var lg = el('div', 'logo', c.abbr); lg.style.setProperty('--c', c.c); if (c.abbr.length > 3) lg.style.fontSize = '10px';
+      var nm = el('div'); nm.append(el('div', 'cn', c.name), el('div', 'num', 'Canal ' + c.num));
+      ch.append(lg, nm); if (c.fav) ch.append(el('span', 'star', '★'));
+      var tr = el('div', 'track');
+      c.progs.forEach(function (p, i) {
+        var st = status(p), w = (p.e - p.s) * P - 4;
+        var cell = el('div', 'cell ' + st + (w < 70 ? ' tiny' : ''));
+        cell.style.left = (p.s - G0) * P + 'px'; cell.style.width = w + 'px'; cell.style.setProperty('--g', GEN[p.g][1]);
+        if (st === 'now') cell.style.setProperty('--p', Math.round((NOW - p.s) / (p.e - p.s) * 100) + '%');
+        cell.append(el('div', 't', p.t), el('div', 's', fmt(p.s) + ' – ' + fmt(p.e)));
+        cell.onclick = function () { select(c.id, i, true); };
+        cell.ondblclick = function () { toast('▶ Lecture : ' + c.name); };
+        tr.append(cell); cells[c.id + ':' + i] = cell;
+      });
+      row.append(ch, tr); canvas.append(row);
+    });
+    if (day === 0) { var nl = el('div', 'nowline'); nl.style.left = CHW + (NOW - G0) * P + 'px'; canvas.append(nl); }
+    markSel();
+  }
+  function markSel() {
+    Object.keys(cells).forEach(function (k) { cells[k].classList.remove('sel'); });
+    var c = cells[sel.id + ':' + sel.pi]; if (c) c.classList.add('sel');
+    renderDetail();
+  }
+  function ensureVisible() {
+    var c = cells[sel.id + ':' + sel.pi]; if (!c) return;
+    var left = CHW + parseFloat(c.style.left), right = left + parseFloat(c.style.width), W = scroller.clientWidth, H = scroller.clientHeight;
+    if (left < scroller.scrollLeft + CHW) scroller.scrollLeft = Math.max(0, left - CHW - 6);
+    else if (right > scroller.scrollLeft + W) scroller.scrollLeft = Math.min(right - W + 20, left - CHW - 6);
+    var vis = visible(), ci = vis.map(function (v) { return v.id; }).indexOf(sel.id);
+    var top = 44 + ci * 64, bottom = top + 64;
+    if (top < scroller.scrollTop + 44) scroller.scrollTop = Math.max(0, top - 44);
+    else if (bottom > scroller.scrollTop + H) scroller.scrollTop = bottom - H + 4;
+  }
+  function select(id, pi, scroll) { sel = { id: id, pi: pi }; markSel(); if (scroll !== false) ensureVisible(); }
+  function renderDetail() {
+    var c = chan(sel.id), d = $('detail'); d.textContent = '';
+    if (!c) return;
+    var p = c.progs[sel.pi], st = status(p);
+    var main = el('div', 'd-main');
+    main.append(el('div', 'd-title', p.t));
+    var meta = el('div', 'd-meta'), g = el('span'); g.append(Object.assign(el('span', 'dot'), {}), document.createTextNode(GEN[p.g][0]));
+    g.firstChild.style.setProperty('--g', GEN[p.g][1]);
+    meta.append(el('span', null, c.name + ' · ' + range(p)), g);
+    if (st === 'now') meta.append(el('span', null, 'En cours · reste ' + (p.e - NOW) + ' min'));
+    if (st === 'past' && c.arc) meta.append(el('span', null, 'Replay disponible'));
+    main.append(meta, el('div', 'd-desc', p.d));
+    if (st === 'now') { var b = el('div', 'd-bar'), i = el('i'); i.style.width = Math.round((NOW - p.s) / (p.e - p.s) * 100) + '%'; b.append(i); main.append(b); }
+    var act = el('div', 'd-act'); actions(c, p, act);
+    d.append(main, act);
+  }
+  function move(dx, dy) {
+    var vis = visible(); if (!vis.length) return;
+    var ci = vis.map(function (v) { return v.id; }).indexOf(sel.id); if (ci < 0) ci = 0;
+    var pi = sel.pi;
+    if (dx) pi = Math.max(0, Math.min(vis[ci].progs.length - 1, pi + dx));
+    if (dy) {
+      var left = G0 + scroller.scrollLeft / ppm() + 6, anchor = Math.max(vis[ci].progs[pi].s, left);
+      ci = Math.max(0, Math.min(vis.length - 1, ci + dy));
+      pi = vis[ci].progs.findIndex(function (p) { return p.s <= anchor && anchor < p.e; }); if (pi < 0) pi = 0;
+    }
+    select(vis[ci].id, pi, true);
+  }
+  function goto(min) { scroller.scrollLeft = Math.max(0, (min - G0) * ppm() - 20); }
+  function setDay(d) {
+    day = d;
+    document.querySelectorAll('[data-day]').forEach(function (b) { b.classList.toggle('on', +b.dataset.day === d); });
+    refresh();
+    if (d === 0) goto(NOW - 40); else scroller.scrollLeft = 0;
+  }
+  function refresh() {
+    var vis = visible();
+    if (!vis.some(function (c) { return c.id === sel.id; }) && vis.length) sel = { id: vis[0].id, pi: day === 0 ? nowIndex(vis[0]) : 0 };
+    var keep = scroller.scrollLeft / ppm();
+    renderTV(); scroller.scrollLeft = keep * ppm();
+    renderPhone(); if (phoneSel.id) renderSheet();
+    $('b-filter').textContent = FILTERS[filt] + ' ▾';
+    $('b-zoom').textContent = 'Zoom ' + ZOOMS[zoom].l;
+  }
+
+  /* ---------- phone ---------- */
+  function renderPhone() {
+    var fr = $('ph-filters'); fr.textContent = '';
+    FILTERS.forEach(function (f, i) {
+      var b = el('button', 'chip' + (i === filt ? ' on' : ''), f); b.type = 'button';
+      b.onclick = function () { filt = i; refresh(); }; fr.append(b);
+    });
+    var list = $('ph-list'); list.textContent = '';
+    visible().forEach(function (c) {
+      var ni = day === 0 ? nowIndex(c) : 0, p = c.progs[ni], nx = c.progs[ni + 1];
+      var it = el('div', 'ph-item' + (phoneSel.id === c.id ? ' open' : ''));
+      var lg = el('div', 'logo', c.abbr); lg.style.setProperty('--c', c.c); if (c.abbr.length > 3) lg.style.fontSize = '10px';
+      var body = el('div', 'ph-body'), top = el('div', 'ph-ch', c.num + ' · ' + c.name + (c.fav ? '  ★' : '') + '   ' + range(p).split(' · ')[0]);
+      body.append(top, el('div', 'ph-now', p.t));
+      if (day === 0) { var bar = el('div', 'ph-bar'), i = el('i'); i.style.width = Math.round((NOW - p.s) / (p.e - p.s) * 100) + '%'; bar.append(i); body.append(bar); }
+      else body.append(el('div', 'ph-bar'));
+      if (nx) body.append(el('div', 'ph-next', 'Ensuite · ' + fmt(nx.s) + ' ' + nx.t));
+      it.append(lg, body);
+      it.onclick = function () { phoneSel = { id: c.id, pi: ni }; renderPhone(); renderSheet(); $('sheet').classList.add('open'); };
+      list.append(it);
+    });
+  }
+  function renderSheet() {
+    var c = chan(phoneSel.id), sh = $('sheet'); sh.textContent = '';
+    if (!c) return;
+    var p = c.progs[phoneSel.pi];
+    var head = el('div', 'sh-head'), lg = el('div', 'logo', c.abbr); lg.style.setProperty('--c', c.c); if (c.abbr.length > 3) lg.style.fontSize = '10px';
+    var close = el('button', 'x', '✕'); close.type = 'button'; close.setAttribute('aria-label', 'Fermer');
+    close.onclick = function () { sh.classList.remove('open'); phoneSel.id = null; renderPhone(); };
+    head.append(lg, el('div', 'cn', c.name), close);
+    var card = el('div', 'sh-card'); card.append(el('div', 'd-title', p.t));
+    var meta = el('div', 'd-meta'), dot = el('span', 'dot'); dot.style.setProperty('--g', GEN[p.g][1]);
+    var g = el('span'); g.append(dot, document.createTextNode(GEN[p.g][0])); meta.append(el('span', null, range(p)), g);
+    card.append(meta, el('div', 'd-desc', p.d));
+    var act = el('div', 'sh-act'); actions(c, p, act);
+    var list = el('div', 'sh-list');
+    c.progs.forEach(function (q, i) {
+      var r = el('div', 'sh-p ' + status(q) + (i === phoneSel.pi ? ' sel' : '')); r.append(el('span', 'tm', fmt(q.s)), el('span', 'tt', q.t));
+      r.onclick = function () { phoneSel.pi = i; renderSheet(); }; list.append(r);
+    });
+    sh.append(head, card, act, list);
+    var cur = list.querySelector('.now') || list.querySelector('.sel'); if (cur) list.scrollTop = Math.max(0, cur.offsetTop - 60);
+  }
+
+  /* ---------- scaling, mode, events ---------- */
+  function fit() {
+    [['h-tv', 'tv', 1280, 720], ['h-ph', 'phone', 390, 800]].forEach(function (a) {
+      var h = $(a[0]), f = $(a[1]); if (h.hidden) return;
+      var avail = h.parentElement.clientWidth - 32, s = Math.min(1, avail / a[2]);
+      f.style.transform = 'scale(' + s + ')'; h.style.width = a[2] * s + 'px'; h.style.height = a[3] * s + 'px';
+    });
+  }
+  function setMode(m) {
+    mode = m; $('h-tv').hidden = m !== 'tv'; $('h-ph').hidden = m !== 'ph';
+    $('m-tv').setAttribute('aria-pressed', m === 'tv'); $('m-ph').setAttribute('aria-pressed', m === 'ph');
+    fit();
+  }
+  $('m-tv').onclick = function () { setMode('tv'); };
+  $('m-ph').onclick = function () { setMode('ph'); };
+  document.querySelectorAll('[data-day]').forEach(function (b) { b.onclick = function () { setDay(+b.dataset.day); }; });
+  $('b-now').onclick = function () { if (day !== 0) setDay(0); else { goto(NOW - 40); } var c = chan(sel.id); if (c) select(c.id, nowIndex(c), false); };
+  $('b-eve').onclick = function () { goto(20 * 60 + 30); };
+  $('b-zoom').onclick = function () { zoom = (zoom + 1) % ZOOMS.length; refresh(); ensureVisible(); };
+  $('b-filter').onclick = function () { filt = (filt + 1) % FILTERS.length; refresh(); };
+  $('b-search').onclick = function () { toast('Recherche d\'un titre dans le guide (maquette)'); };
+  window.addEventListener('keydown', function (e) {
+    if (mode !== 'tv' || e.target.closest && e.target.closest('button') && e.key === 'Enter') return;
+    var k = e.key;
+    if (k === 'ArrowLeft') move(-1, 0); else if (k === 'ArrowRight') move(1, 0);
+    else if (k === 'ArrowUp') move(0, -1); else if (k === 'ArrowDown') move(0, 1);
+    else if (k === 'Enter') { var c = chan(sel.id); toast('▶ Lecture : ' + c.name + ' · ' + c.progs[sel.pi].t); }
+    else if (k === 'f') { var cc = chan(sel.id); cc.fav = !cc.fav; refresh(); }
+    else return;
+    e.preventDefault();
+  });
+  window.addEventListener('resize', fit);
+
+  renderTV(); renderPhone(); setMode('tv'); goto(NOW - 40); ensureVisible();
+  if (location.hash === '#phone') setMode('ph');
+})();
+</script>
+</body></html>
