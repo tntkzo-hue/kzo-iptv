@@ -47,6 +47,11 @@ Maquette du guide (données d'exemple ; ouvre [`docs/epg-guide-mockup.html`](doc
 - [VLC pour Android](https://play.google.com/store/apps/details?id=org.videolan.vlc) pour les films et séries.
 - Ton propre compte Xtream Codes (adresse du serveur, identifiant, mot de passe).
 
+## Téléchargement
+
+Un APK propre, prêt à installer (sans compte ni réglage), est joint à chaque
+[release](https://github.com/tntkzo-hue/kzo-iptv/releases/latest). Il est signé avec une clé de debug : une version signée avec une autre clé ne pourra pas le mettre à jour sur place.
+
 ## Compilation
 
 Pas de Gradle : l'appli se compile avec les outils en ligne de commande du SDK Android.
