@@ -74,6 +74,18 @@ Garde le même `debug.keystore` d'une compilation à l'autre, sinon Android refu
 L'appli demande une adresse de serveur, un identifiant et un mot de passe (et, facultativement, un jeton TMDB).
 Le bouton **Tester** vérifie le compte avant l'enregistrement. Les identifiants restent sur l'appareil (voir [Confidentialité](#confidentialité)).
 
+## Jeton TMDB (facultatif)
+
+Kzo IPTV peut récupérer des synopsis en français, la distribution, les réalisateurs et les dates de sortie exactes auprès de [TMDB](https://www.themoviedb.org/).
+Aucune clé n'est incluse dans l'appli : chaque utilisateur apporte la sienne, gratuite pour un usage personnel et non commercial.
+
+1. Crée un compte gratuit sur [themoviedb.org](https://www.themoviedb.org/) et demande une clé d'API (**Paramètres, API**).
+2. Copie le **jeton d'accès en lecture à l'API** (« API Read Access Token ») : le long, pas la petite *clé d'API*.
+3. Colle-le dans le champ *Jeton TMDB* de l'écran de compte (**Préférences, Comptes**). Il est commun à tous tes comptes.
+
+Sans jeton, tout fonctionne : l'appli se rabat sur l'année du titre et sur le résumé du fournisseur.
+Le jeton reste sur ton appareil et n'est envoyé qu'à TMDB. Ne le publie jamais.
+
 ## Commandes
 
 | | Télécommande (TV) | Tactile (téléphone) |

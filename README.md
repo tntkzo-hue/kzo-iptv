@@ -74,6 +74,18 @@ Keep the same `debug.keystore` between builds, or Android will refuse to update 
 Open the app: it asks for a server address, a username and a password (and, optionally, a TMDB token).
 Use **Test** to check the account before saving. Credentials are kept on the device only (see [Privacy](#privacy)).
 
+## TMDB token (optional)
+
+Kzo IPTV can fetch French synopses, cast, directors and exact release dates from [TMDB](https://www.themoviedb.org/).
+No key is bundled with the app: each user brings their own, which is free for personal, non-commercial use.
+
+1. Create a free account on [themoviedb.org](https://www.themoviedb.org/) and request an API key (**Settings, API**).
+2. Copy the **API Read Access Token**: the long one, not the short *API Key*.
+3. Paste it into the *TMDB token* field of the account screen (**Preferences, Accounts**). It is shared by all your accounts.
+
+Without a token everything still works: the app falls back to the year in the title and the provider's own summary.
+The token is stored on your device only and sent to TMDB only. Never publish it.
+
 ## Controls
 
 | | Remote (TV) | Touch (phone) |
