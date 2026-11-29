@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-11-29)
+
+- **M3U playlists**: an account can be an M3U address instead of an Xtream server. Categories come from `group-title`;
+  entries are sorted into movies, series (grouped by `SxxExx` or a `/series/` URL) and live channels. No TV guide.
+- Movies and series grid on TV shows **2 rows** of larger posters, with no sliver of a third row.
+
 ## 0.1.0 (2026-11-29)
 
 First public version.

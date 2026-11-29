@@ -5,7 +5,7 @@
 # Kzo IPTV
 
 Un petit lecteur IPTV, sans dépendance, pour **Android TV** (conçu et testé sur une NVIDIA SHIELD) et pour **téléphones Android**.
-Il dialogue avec une API compatible [Xtream Codes](https://xtream-ui.org/) et affiche films, séries, chaînes en direct et guide des programmes,
+Il dialogue avec une API compatible [Xtream Codes](https://xtream-ui.org/) (ou lit une **liste M3U**) et affiche films, séries, chaînes en direct et guide des programmes,
 avec une mise en page qui s'adapte à l'appareil : une grille à la télécommande sur TV, une liste tactile sur téléphone.
 
 > English: [README.md](README.md)
@@ -45,7 +45,7 @@ Maquette du guide (données d'exemple ; ouvre [`docs/epg-guide-mockup.html`](doc
 
 - Android 11 (API 30) ou plus récent.
 - [VLC pour Android](https://play.google.com/store/apps/details?id=org.videolan.vlc) pour les films et séries.
-- Ton propre compte Xtream Codes (adresse du serveur, identifiant, mot de passe).
+- Ton propre compte Xtream Codes (adresse du serveur, identifiant, mot de passe) **ou** l'adresse d'une liste M3U.
 
 ## Téléchargement
 
@@ -71,7 +71,8 @@ Garde le même `debug.keystore` d'une compilation à l'autre, sinon Android refu
 
 ## Premier lancement
 
-L'appli demande une adresse de serveur, un identifiant et un mot de passe (et, facultativement, un jeton TMDB).
+L'appli demande une adresse de serveur, un identifiant et un mot de passe, ou à la place une **adresse M3U** (et, facultativement, un jeton TMDB).
+Avec une liste M3U, les catégories viennent de `group-title` ; les entrées sont classées en films, séries (regroupées par `SxxExx` ou une URL `/series/`) et chaînes en direct ; il n'y a pas de guide des programmes.
 Le bouton **Tester** vérifie le compte avant l'enregistrement. Les identifiants restent sur l'appareil (voir [Confidentialité](#confidentialité)).
 
 ## Jeton TMDB (facultatif)
@@ -104,7 +105,7 @@ src/local/shieldbox/iptv/   toute l'appli (framework Android, Java 11)
   MainActivity, DetailActivity, PlayerActivity   navigation, fiches, lecteur direct
   GuideActivity, GuideGrid, Epg                  guide (grille canvas sur TV, liste sur téléphone)
   PrefsActivity, Accounts, Filters, Parental     préférences
-  Api, Dates, Info                               clients Xtream et TMDB
+  Api, M3u, Dates, Info                          clients Xtream, M3U et TMDB
 res/                        icône et bannière TV
 logo/                       le logo, dessiné avec React et exporté en SVG/PNG
 docs/                       maquettes de conception
@@ -124,7 +125,7 @@ Le paquet Java s'appelle encore `local.shieldbox.iptv`, un nom historique conser
 ## Pas encore fait
 
 - Replay des programmes passés : les données existent (`has_archive`), l'adresse de lecture reste à tester.
-- Guides XMLTV hors API Xtream, listes M3U.
+- Guides XMLTV hors API Xtream (donc pas de guide avec une liste M3U).
 - Une fiche Play Store : l'appli cible l'API 30 et est signée avec une clé de debug, ce que le Store refuse.
 
 ## Crédits

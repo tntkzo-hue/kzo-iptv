@@ -325,7 +325,8 @@ public class MainActivity extends Activity {
             grid.setPadding(px(2), px(6), px(2), px(10));
             grid.setHorizontalSpacing(px(8));
         } else {
-            grid.setPadding(px(8), px(8), px(8), px(10));
+            grid.setClipToPadding(true); // hides the sliver of the next row under the 2 visible ones
+            grid.setPadding(px(12), px(14), px(12), px(14)); // room for the 1.06 focus scale
             grid.setHorizontalSpacing(px(14));
         }
         grid.setVerticalSpacing(px(10));
@@ -609,7 +610,7 @@ public class MainActivity extends Activity {
         selPos = 0;
     }
 
-    /** Films and series: exactly 3 rows of posters fill the grid height; live keeps its 4 logo columns. */
+    /** Films and series: exactly 2 rows of posters fill the grid height; live keeps its 4 logo columns. */
     private void fitGrid() {
         if (Ui.compact(this)) { // phone: columns of ~120 dp posters, any number of rows, scrolls
             int gw = screenW() - 2 * px(12) - 2 * px(2);
@@ -621,7 +622,7 @@ public class MainActivity extends Activity {
             grid.setColumnWidth(colW);
             return;
         }
-        int gridW = screenW() - 2 * px(56) - leftW() - 2 * px(8);
+        int gridW = screenW() - 2 * px(56) - leftW() - 2 * px(12);
         int hSp = px(14);
         if (type.equals("live")) {
             cols = 4;
@@ -631,8 +632,8 @@ public class MainActivity extends Activity {
             int pad = px(6);
             int titleH = px(TITLE_SP * 2 * 1.25f + 10);
             int h = grid.getHeight() > 0 ? grid.getHeight() : getResources().getDisplayMetrics().heightPixels - px(190);
-            int availH = h - px(8) - px(10) - 2 * px(10); // grid padding top/bottom, 2 gaps between 3 rows
-            int imgH = Math.max(px(40), availH / 3 - titleH - 2 * pad - px(4));
+            int availH = h - 2 * px(14) - px(10); // grid padding top/bottom, 1 gap between 2 rows
+            int imgH = Math.max(px(40), availH / 2 - titleH - 2 * pad - px(4));
             int w0 = Math.round(imgH / 1.5f) + 2 * pad;
             cols = Math.max(3, (gridW + hSp) / (w0 + hSp));
             colW = (gridW - (cols - 1) * hSp) / cols;
@@ -648,6 +649,7 @@ public class MainActivity extends Activity {
     /** Reload categories and titles from the provider, staying on the current category. */
     private void refresh() {
         keepCatId = currentCatId;
+        M3u.drop(); // an M3U account downloads its playlist again
         ImageLoader.clear();
         synchronized (INDEX) {
             INDEX.clear();

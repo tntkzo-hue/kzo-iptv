@@ -18,6 +18,7 @@ import java.util.List;
 final class Accounts {
     static final class Acc {
         String name, server, user, pass;
+        String m3u = ""; // playlist address; when set, server/user/pass are unused
 
         Acc(String name, String server, String user, String pass) {
             this.name = name;
@@ -26,13 +27,20 @@ final class Accounts {
             this.pass = pass;
         }
 
+        static Acc playlist(String name, String m3u) {
+            Acc a = new Acc(name, "", "", "");
+            a.m3u = m3u;
+            return a;
+        }
+
         String label() {
             if (name != null && !name.isEmpty()) return name;
+            if (!m3u.isEmpty()) return "M3U · " + m3u.replaceFirst("^https?://", "").replaceAll("[/?].*$", "");
             return server.replaceFirst("^https?://", "") + " · " + user;
         }
 
         Api api(Context c) {
-            return Api.of(server, user, pass, tmdb(c));
+            return m3u.isEmpty() ? Api.of(server, user, pass, tmdb(c)) : Api.ofM3u(m3u, tmdb(c));
         }
     }
 
@@ -72,7 +80,9 @@ final class Accounts {
                         }
                     }
                     JSONObject o = new JSONObject(new String(buf, "UTF-8"));
-                    out.add(new Acc("", o.optString("server"), o.optString("username"), o.optString("password")));
+                    Acc k = new Acc("", o.optString("server"), o.optString("username"), o.optString("password"));
+                    k.m3u = o.optString("m3u");
+                    out.add(k);
                     p.edit().putString("tmdb", o.optString("tmdb_token")).apply();
                     save(c, out, 0);
                 }
@@ -85,7 +95,9 @@ final class Accounts {
             JSONArray a = new JSONArray(p.getString("items", "[]"));
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
-                out.add(new Acc(o.optString("name"), o.optString("server"), o.optString("user"), o.optString("pass")));
+                Acc k = new Acc(o.optString("name"), o.optString("server"), o.optString("user"), o.optString("pass"));
+                k.m3u = o.optString("m3u");
+                out.add(k);
             }
         } catch (Exception ignored) {
             out.clear();
@@ -102,6 +114,7 @@ final class Accounts {
                 o.put("server", k.server);
                 o.put("user", k.user);
                 o.put("pass", k.pass);
+                o.put("m3u", k.m3u);
                 a.put(o);
             }
             prefs(c).edit().putString("items", a.toString()).putInt("active", active).apply();

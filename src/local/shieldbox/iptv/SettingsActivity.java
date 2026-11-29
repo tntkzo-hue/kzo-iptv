@@ -18,7 +18,7 @@ import android.widget.Toast;
 /** IPTV account: server address, login, password (+ optional TMDB token). Test asks the provider before saving. */
 public class SettingsActivity extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private EditText name, server, user, pass, tmdb;
+    private EditText name, m3u, server, user, pass, tmdb;
     private int index = -1;
     private TextView result;
 
@@ -26,7 +26,7 @@ public class SettingsActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         index = getIntent().getIntExtra("index", -1);
-        String n0 = "", s0 = "", u0 = "", p0 = "";
+        String n0 = "", s0 = "", u0 = "", p0 = "", m0 = "";
         String t0 = Accounts.tmdb(this);
         java.util.List<Accounts.Acc> all = Accounts.list(this);
         if (index >= 0 && index < all.size()) {
@@ -35,6 +35,7 @@ public class SettingsActivity extends Activity {
             s0 = a.server;
             u0 = a.user;
             p0 = a.pass;
+            m0 = a.m3u;
         } else {
             index = -1;
         }
@@ -53,7 +54,9 @@ public class SettingsActivity extends Activity {
         root.addView(title);
 
         name = field(root, "Nom (facultatif)", "Ex. Salon", n0, InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
-        server =field(root, "Adresse du serveur", "http://exemple.com", s0, InputType.TYPE_TEXT_VARIATION_URI);
+        m3u = field(root, "Adresse M3U (liste de lecture ; laisse vide pour un compte Xtream ci-dessous)",
+                "http://exemple.com/liste.m3u", m0, InputType.TYPE_TEXT_VARIATION_URI);
+        server =field(root, "Adresse du serveur Xtream", "http://exemple.com", s0, InputType.TYPE_TEXT_VARIATION_URI);
         user = field(root, "Identifiant", "", u0, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         pass = field(root, "Mot de passe", "", p0, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
         tmdb = field(root, "Jeton TMDB (facultatif, commun à tous les comptes : dates de sortie et synopsis)", "", t0,
@@ -75,8 +78,8 @@ public class SettingsActivity extends Activity {
         TextView diag = Ui.pill(this, "Diagnostic", 16);
         diag.setOnClickListener(v -> {
             Api a = typed();
-            if (a.base.isEmpty() || a.user.isEmpty() || a.pass.isEmpty()) {
-                say("Remplis l'adresse, l'identifiant et le mot de passe.", false);
+            if (incomplete(a)) {
+                say(MISSING, false);
             } else {
                 Diag.show(this, a);
             }
@@ -128,7 +131,14 @@ public class SettingsActivity extends Activity {
         return e;
     }
 
+    private static final String MISSING = "Remplis l'adresse M3U, ou l'adresse du serveur + identifiant + mot de passe.";
+
+    private static boolean incomplete(Api a) {
+        return !a.isM3u() && (a.base.isEmpty() || a.user.isEmpty() || a.pass.isEmpty());
+    }
+
     private Api typed() {
+        if (!m3u.getText().toString().trim().isEmpty()) return Api.ofM3u(m3u.getText().toString(), tmdb.getText().toString());
         return Api.of(server.getText().toString(), user.getText().toString(), pass.getText().toString(),
                 tmdb.getText().toString());
     }
@@ -140,8 +150,8 @@ public class SettingsActivity extends Activity {
 
     private void test() {
         final Api a = typed();
-        if (a.base.isEmpty() || a.user.isEmpty() || a.pass.isEmpty()) {
-            say("Remplis l'adresse, l'identifiant et le mot de passe.", false);
+        if (incomplete(a)) {
+            say(MISSING, false);
             return;
         }
         result.setTextColor(Ui.INK_DIM);
@@ -164,13 +174,14 @@ public class SettingsActivity extends Activity {
 
     private void save() {
         final Api a = typed();
-        if (a.base.isEmpty() || a.user.isEmpty() || a.pass.isEmpty()) {
-            say("Remplis l'adresse, l'identifiant et le mot de passe.", false);
+        if (incomplete(a)) {
+            say(MISSING, false);
             return;
         }
         try {
             java.util.List<Accounts.Acc> l = Accounts.list(this);
-            Accounts.Acc k = new Accounts.Acc(name.getText().toString().trim(), a.base, a.user, a.pass);
+            Accounts.Acc k = a.isM3u() ? Accounts.Acc.playlist(name.getText().toString().trim(), a.m3u)
+                    : new Accounts.Acc(name.getText().toString().trim(), a.base, a.user, a.pass);
             boolean tmdbChanged = !a.tmdbToken.equals(Accounts.tmdb(this));
             Accounts.setTmdb(this, a.tmdbToken);
             int idx = index;

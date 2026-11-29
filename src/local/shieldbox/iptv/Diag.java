@@ -114,6 +114,20 @@ final class Diag {
             return;
         }
 
+        // 3. playlist (M3U account)
+        if (api.isM3u()) {
+            try {
+                M3u.drop();
+                String sum = api.check();
+                out.line("✓ " + sum);
+                verdict.line("OK : la liste M3U est lisible.");
+            } catch (Exception e) {
+                out.line("✗ " + e.getMessage());
+                verdict.line("Problème de LISTE : adresse incorrecte, liste refusée ou vide.");
+            }
+            return;
+        }
+
         // 3. HTTP + account
         String body;
         t0 = System.currentTimeMillis();

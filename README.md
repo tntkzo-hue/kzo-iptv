@@ -5,7 +5,7 @@
 # Kzo IPTV
 
 A small, dependency-free IPTV player for **Android TV** (built and tested on an NVIDIA SHIELD) and **Android phones**.
-It talks to an [Xtream Codes](https://xtream-ui.org/) compatible API and shows movies, series, live channels and a TV guide
+It talks to an [Xtream Codes](https://xtream-ui.org/) compatible API (or reads an **M3U playlist**) and shows movies, series, live channels and a TV guide
 with a layout that adapts to the device: a remote-friendly grid on TV, a touch list on phones.
 
 > Français : [README.fr.md](README.fr.md)
@@ -45,7 +45,7 @@ The guide design mockup (sample data only, open [`docs/epg-guide-mockup.html`](d
 
 - Android 11 (API 30) or newer.
 - [VLC for Android](https://play.google.com/store/apps/details?id=org.videolan.vlc) for movies and series.
-- Your own Xtream Codes account (server address, username, password).
+- Your own Xtream Codes account (server address, username, password) **or** the address of an M3U playlist.
 
 ## Download
 
@@ -71,7 +71,8 @@ Keep the same `debug.keystore` between builds, or Android will refuse to update 
 
 ## First start
 
-Open the app: it asks for a server address, a username and a password (and, optionally, a TMDB token).
+Open the app: it asks for a server address, a username and a password, or an **M3U address** instead (and, optionally, a TMDB token).
+With an M3U playlist, categories come from `group-title`; entries are sorted into movies, series (grouped by `SxxExx` or a `/series/` URL) and live channels; there is no TV guide.
 Use **Test** to check the account before saving. Credentials are kept on the device only (see [Privacy](#privacy)).
 
 ## TMDB token (optional)
@@ -104,7 +105,7 @@ src/local/shieldbox/iptv/   the whole app (plain Android framework, Java 11)
   MainActivity, DetailActivity, PlayerActivity   browsing, details, live player
   GuideActivity, GuideGrid, Epg                  TV guide (canvas grid on TV, list on phones)
   PrefsActivity, Accounts, Filters, Parental     preferences
-  Api, Dates, Info                               Xtream and TMDB clients
+  Api, M3u, Dates, Info                          Xtream, M3U and TMDB clients
 res/                        launcher icon and TV banner
 logo/                       the logo, drawn with React and rendered to SVG/PNG
 docs/                       design mockups
@@ -124,7 +125,7 @@ The Java package is still `local.shieldbox.iptv`, a historical name kept so exis
 ## Not done yet
 
 - Replay (catch-up) of past programmes: the data is there (`has_archive`), the playback URL still needs testing.
-- XMLTV guides from outside the Xtream API, M3U playlists.
+- XMLTV guides from outside the Xtream API (so no TV guide with an M3U playlist).
 - A Play Store listing: the app targets API 30 and is signed with a debug key, which the Store does not accept.
 
 ## Credits
