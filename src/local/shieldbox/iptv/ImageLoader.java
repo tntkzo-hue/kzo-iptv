@@ -56,10 +56,7 @@ final class ImageLoader {
         try {
             String u = url;
             if (u.contains("image.tmdb.org")) u = u.replaceAll("/t/p/[^/]+/", "/t/p/w342/");
-            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
-            c.setRequestProperty("User-Agent", "okhttp/3.12.1");
-            c.setConnectTimeout(8000);
-            c.setReadTimeout(15000);
+            HttpURLConnection c = Net.open(u, 8000, 15000);
             byte[] data;
             try (InputStream in = c.getInputStream()) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();

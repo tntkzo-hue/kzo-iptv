@@ -11,12 +11,10 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.net.URLEncoder;
 
 /** Minimal Xtream Codes client. Credentials come from config.json in the app's external files dir. */
 final class Api {
-    private static final String UA = "okhttp/3.12.1";
 
     final String base;
     final String user;
@@ -121,11 +119,10 @@ final class Api {
         String u = base + "/player_api.php?username=" + URLEncoder.encode(user, "UTF-8")
                 + "&password=" + URLEncoder.encode(pass, "UTF-8")
                 + (action == null ? "" : "&action=" + action) + (extra == null ? "" : "&" + extra);
-        HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
-        c.setRequestProperty("User-Agent", UA);
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(60000);
+        HttpURLConnection c = Net.open(u, 15000, 60000);
         try {
+            int code = c.getResponseCode();
+            if (code >= 400) throw new Exception("Le serveur répond HTTP " + code);
             return new String(readAll(c.getInputStream()), "UTF-8");
         } finally {
             c.disconnect();

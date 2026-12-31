@@ -122,7 +122,7 @@ final class Diag {
                 out.line("✓ " + sum);
                 verdict.line("OK : la liste M3U est lisible.");
             } catch (Exception e) {
-                out.line("✗ " + e.getMessage());
+                out.line("✗ " + Net.safe(e.getMessage()));
                 verdict.line("Problème de LISTE : adresse incorrecte, liste refusée ou vide.");
             }
             return;
@@ -134,10 +134,7 @@ final class Diag {
         try {
             String u = api.base + "/player_api.php?username=" + URLEncoder.encode(api.user, "UTF-8")
                     + "&password=" + URLEncoder.encode(api.pass, "UTF-8");
-            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
-            c.setRequestProperty("User-Agent", "okhttp/3.12.1");
-            c.setConnectTimeout(10000);
-            c.setReadTimeout(15000);
+            HttpURLConnection c = Net.open(u, 10000, 15000);
             int code = c.getResponseCode();
             out.line((code == 200 ? "✓" : "✗") + " Réponse HTTP " + code + " (" + (System.currentTimeMillis() - t0) + " ms)");
             if (code >= 500) {

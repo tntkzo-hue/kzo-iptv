@@ -66,10 +66,7 @@ final class M3u {
     }
 
     private static List<Item> download(String url) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setRequestProperty("User-Agent", "okhttp/3.12.1");
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(120000);
+        HttpURLConnection c = Net.open(url, 15000, 120000);
         try {
             int code = c.getResponseCode();
             if (code != 200) throw new Exception("Le serveur répond HTTP " + code);

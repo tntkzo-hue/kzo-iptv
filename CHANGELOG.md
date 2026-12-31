@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 (2026-12-31)
+
+- Fix "cannot load" errors with providers that refuse IPv6: catalogue, guide, posters and diagnostic requests now
+  use IPv4 (plain http). Video streams are still resolved by the player.
+- Error messages no longer show the account login and password.
+
 ## 0.2.0 (2026-11-29)
 
 - **M3U playlists**: an account can be an M3U address instead of an Xtream server. Categories come from `group-title`;

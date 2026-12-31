@@ -789,7 +789,7 @@ public class MainActivity extends Activity {
     private void fail(int g, Exception e) {
         if (g != gen) return;
         idle(false);
-        empty.setText("Impossible de charger : " + e.getMessage() + "\nVérifie la connexion puis rouvre l'onglet.");
+        empty.setText("Impossible de charger : " + Net.safe(e.getMessage()) + "\nVérifie la connexion puis rouvre l'onglet.");
     }
 
     // ---- search -------------------------------------------------------------------------------

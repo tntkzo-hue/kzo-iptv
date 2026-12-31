@@ -63,7 +63,7 @@ public class FiltersActivity extends BasePrefs {
             loaded = true;
             ui.post(() -> select(tab));
         } catch (Exception e) {
-            ui.post(() -> note.setText("Catalogue indisponible : " + e.getMessage()));
+            ui.post(() -> note.setText("Catalogue indisponible : " + Net.safe(e.getMessage())));
         }
     }
 

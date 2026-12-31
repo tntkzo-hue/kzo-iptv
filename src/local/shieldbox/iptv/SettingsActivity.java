@@ -164,7 +164,7 @@ public class SettingsActivity extends Activity {
                 ok = true;
             } catch (Exception e) {
                 msg = e instanceof org.json.JSONException ? "Réponse inattendue : adresse incorrecte ?"
-                        : String.valueOf(e.getMessage());
+                        : Net.safe(e.getMessage());
             }
             final String m = msg;
             final boolean good = ok;
